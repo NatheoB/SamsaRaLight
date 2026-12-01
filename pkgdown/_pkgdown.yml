@@ -16,7 +16,11 @@ navbar:
       
     model:
       text: Model
-      href: articles/model_definition.html
+      menu:
+        - text: Model definition
+          href: articles/model_definition.html
+        - text: Departures from Capsis
+          href: articles/web_only/departures_from_capsis.html
     
     start:
       text: Get started
