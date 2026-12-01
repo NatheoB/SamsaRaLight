@@ -11,9 +11,10 @@ articles:
   web_only/4-transmission_interception: web_only/4-transmission_interception.html
   web_only/5a-virtual_sensors_concept: web_only/5a-virtual_sensors_concept.html
   web_only/5b-virtual_sensors_lad: web_only/5b-virtual_sensors_lad.html
+  web_only/departures_from_capsis: web_only/departures_from_capsis.html
   minimal_example: minimal_example.html
   model_definition: model_definition.html
-last_built: 2026-12-01T17:04Z
+last_built: 2026-12-01T17:40Z
 urls:
   reference: https://natheob.github.io/SamsaRaLight/reference
   article: https://natheob.github.io/SamsaRaLight/articles
