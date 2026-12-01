@@ -98,8 +98,10 @@ private:
 	//Id of the ray
 	int id;
 
-	// Relative coordinates of cells containing trees potentially crossed by the ray (relatively to an unknown target cell)
+	// Relative coordinates of cells containing trees potentially crossed by the ray (relatively to an unknown target cell),
+	// toward cells (target at the centre of its cell) and toward sensors (target anywhere in its cell: more candidate cells)
 	std::vector<relativeCoords> potentialRelCells;
+	std::vector<relativeCoords> potentialRelCellsSensors;
 
 	// Energy of the ray above canopy (in MJ / m2)
 	double incidentEnergy;
@@ -144,9 +146,11 @@ public:
 	double getSinAzimuth() { return(this->sinAzimuth); }
 	bool isDirect() { return(this->direct); }
 
-	void addPotentialRelCell(int row, int col) { this->potentialRelCells.push_back(relativeCoords{ row, col }); }
-	relativeCoords getPotentialRelCell(int id) { return(this->potentialRelCells[id]); }
-	int getNPotCells() { return(this->potentialRelCells.size()); }
+	void addPotentialRelCell(int row, int col, bool sensor) {
+		(sensor ? this->potentialRelCellsSensors : this->potentialRelCells).push_back(relativeCoords{ row, col });
+	}
+	relativeCoords getPotentialRelCell(int id, bool sensor) { return(sensor ? this->potentialRelCellsSensors[id] : this->potentialRelCells[id]); }
+	int getNPotCells(bool sensor) { return(sensor ? this->potentialRelCellsSensors.size() : this->potentialRelCells.size()); }
 
 };
 
@@ -1897,7 +1901,7 @@ private:
 
 	shiftedCell getPotentialCell(Ray* ray, int rel_cell_id, Target* target) {
 
-		relativeCoords rel_cell = ray->getPotentialRelCell(rel_cell_id);
+		relativeCoords rel_cell = ray->getPotentialRelCell(rel_cell_id, target->isThisSensor());
 
 		// Get row and column of potential cell
 		int row_pot = target->getRow() + rel_cell.row;
@@ -1957,7 +1961,7 @@ private:
 		std::vector<interception*> v_interc;
 
 		// For each possible relative cell coordinates
-		int n_relcells = ray->getNPotCells();
+		int n_relcells = ray->getNPotCells(target->isThisSensor());
 		for (int rc = 0; rc < n_relcells; rc++) {
 
 			// Get a pointer to the original potential cell and its associated shift
@@ -2415,61 +2419,77 @@ public:
 
 			double lateral = this->stand.getCellSize() / sqrt(2.0) * sin(azt + M_PI / 4.0);
 
-			// Beam width = max lateral distance from the beam to a cell center able to own a tree which can intercept the beam.
-			double R = this->stand.getMaximumTreeCrownRadius() + lateral;
+			// Candidate cells are offsets between cell centres, relative to the cell of the target: lateral is added once for the
+			// position of the tree in its cell (toward cells, the target is at the centre of its cell), and once more toward sensors
+			// (a sensor can be anywhere in its cell). Two lists, so that cells are not slowed down by the wider list of sensors
+			for (int k = 0; k < 2; k++) {
 
-			// Beam reach maximum distance along the beam beyond which the cells cannot own trees which can intercept the beam (too high).
-			double L = this->stand.getMaximumTreeHeight() / (tan(ray->getHeightAngle()) + cos(ray->getAzimuth() - this->stand.getBottomAzimuth()) * tan(this->stand.getSlope())) + lateral;
+				bool for_sensors = (k == 1);
+				if (for_sensors && !this->stand.areThereSensors()) { continue; }
+				if (!for_sensors && this->sensorsOnly) { continue; }
 
-			// Coordinates of the four corners of the competition rectangle.
-			double sinA = sin(ray->getAzimuth());
-			double cosA = cos(ray->getAzimuth());
+				double offsets = for_sensors ? 2.0 * lateral : lateral;
 
-			double x1 = R * sinA + L * cosA;
-			double y1 = L * sinA - R * cosA;
-			double x2 = L * cosA - R * sinA;
-			double y2 = L * sinA + R * cosA;
-			double x3 = R * (sinA - cosA);
-			double y3 = -R * (sinA + cosA);
-			double x4 = -R * (sinA + cosA);
-			double y4 = R * (cosA - sinA);
+				// Beam width = max lateral distance from the beam to a cell center able to own a tree which can intercept the beam.
+				double R = this->stand.getMaximumTreeCrownRadius() + offsets;
 
-			double x_min = std::min({ x1, x2, x3, x4 });
-			double x_max = std::max({ x1, x2, x3, x4 });
-			double y_min = std::min({ y1, y2, y3, y4 });
-			double y_max = std::max({ y1, y2, y3, y4 });
+				// Beam reach maximum distance along the beam beyond which the cells cannot own trees which can intercept the beam (too high).
+				// A tree whose centre is beyond the point where the ray passes above the highest tree can still reach the ray
+				// with its crown: the reach is extended by the maximum crown radius (crossings of wide crowns by steep rays were
+				// missed; found by an independent ray-marching check, 1 Dec 2026, version 1.1.0.9003)
+				double L = this->stand.getMaximumTreeHeight() / (tan(ray->getHeightAngle()) + cos(ray->getAzimuth() - this->stand.getBottomAzimuth()) * tan(this->stand.getSlope())) + offsets
+					+ this->stand.getMaximumTreeCrownRadius();
 
-			// Round into relative-to-target coordinates of the cell center in which x/y_min/max are
-			x_min = std::ceil(x_min / this->stand.getCellSize()) * this->stand.getCellSize();
-			x_max = std::floor(x_max / this->stand.getCellSize()) * this->stand.getCellSize();
-			y_min = std::ceil(y_min / this->stand.getCellSize()) * this->stand.getCellSize();
-			y_max = std::floor(y_max / this->stand.getCellSize()) * this->stand.getCellSize();
+				// Coordinates of the four corners of the competition rectangle.
+				double sinA = sin(ray->getAzimuth());
+				double cosA = cos(ray->getAzimuth());
 
-			// Number of cells between min and max for both axis x and y
-			int nx = std::floor((x_max - x_min) / this->stand.getCellSize() + 0.5) + 1;
-			int ny = std::floor((y_max - y_min) / this->stand.getCellSize() + 0.5) + 1;
+				double x1 = R * sinA + L * cosA;
+				double y1 = L * sinA - R * cosA;
+				double x2 = L * cosA - R * sinA;
+				double y2 = L * sinA + R * cosA;
+				double x3 = R * (sinA - cosA);
+				double y3 = -R * (sinA + cosA);
+				double x4 = -R * (sinA + cosA);
+				double y4 = R * (cosA - sinA);
 
-			// For each candidate relative cell of the given ray
-			for (int xid = 0; xid < nx; xid++) {
-				for (int yid = 0; yid < ny; yid++) {
+				double x_min = std::min({ x1, x2, x3, x4 });
+				double x_max = std::max({ x1, x2, x3, x4 });
+				double y_min = std::min({ y1, y2, y3, y4 });
+				double y_max = std::max({ y1, y2, y3, y4 });
 
-					// Coordinates of the candidate cells (be careful : y coordinates is inverse direction of y grid)
-					// id = 0 is the greater y coordinates
-					double x = x_min + xid * this->stand.getCellSize();
-					double y = y_max - yid * this->stand.getCellSize();
+				// Round into relative-to-target coordinates of the cell center in which x/y_min/max are
+				x_min = std::ceil(x_min / this->stand.getCellSize()) * this->stand.getCellSize();
+				x_max = std::floor(x_max / this->stand.getCellSize()) * this->stand.getCellSize();
+				y_min = std::ceil(y_min / this->stand.getCellSize()) * this->stand.getCellSize();
+				y_max = std::floor(y_max / this->stand.getCellSize()) * this->stand.getCellSize();
 
-					// Add as candidate cell if it is located inside the competition rectangle
-					if ((x * sinA - y * cosA < R) &&
-						(x * cosA + y * sinA < L) &&
-						(-x * sinA + y * cosA < R) &&
-						(x * cosA + y * sinA > -R)) {
+				// Number of cells between min and max for both axis x and y
+				int nx = std::floor((x_max - x_min) / this->stand.getCellSize() + 0.5) + 1;
+				int ny = std::floor((y_max - y_min) / this->stand.getCellSize() + 0.5) + 1;
 
-						// Relative columns and rows of the cell compared from the origin
-						int col = std::floor(x / this->stand.getCellSize());
-						int row = -std::floor(y / this->stand.getCellSize());
+				// For each candidate relative cell of the given ray
+				for (int xid = 0; xid < nx; xid++) {
+					for (int yid = 0; yid < ny; yid++) {
 
-						// Add relative cell as a candidate
-						ray->addPotentialRelCell(row, col);
+						// Coordinates of the candidate cells (be careful : y coordinates is inverse direction of y grid)
+						// id = 0 is the greater y coordinates
+						double x = x_min + xid * this->stand.getCellSize();
+						double y = y_max - yid * this->stand.getCellSize();
+
+						// Add as candidate cell if it is located inside the competition rectangle
+						if ((x * sinA - y * cosA < R) &&
+							(x * cosA + y * sinA < L) &&
+							(-x * sinA + y * cosA < R) &&
+							(x * cosA + y * sinA > -R)) {
+
+							// Relative columns and rows of the cell compared from the origin
+							int col = std::floor(x / this->stand.getCellSize());
+							int row = -std::floor(y / this->stand.getCellSize());
+
+							// Add relative cell as a candidate
+							ray->addPotentialRelCell(row, col, for_sensors);
+						}
 					}
 				}
 			}

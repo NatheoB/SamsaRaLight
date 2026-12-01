@@ -1,6 +1,6 @@
 Package: SamsaRaLight
 Title: Simulate Tree Light Transmission Using Ray-Tracing
-Version: 1.1.0.9001
+Version: 1.1.0.9004
 Authors@R: 
   c(
     person("Natheo", "Beauchamp", email = "beauchamp.natheo@gmail.com",
