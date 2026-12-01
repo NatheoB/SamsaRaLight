@@ -149,23 +149,23 @@ summary(output_cloture_filled)
 #> 
 #> Trees (crown interception)
 #> ---------------------------
-#>       epot               e                 lci        
-#>  Min.   :  30904   Min.   :   694.4   Min.   :0.0906  
-#>  1st Qu.: 139463   1st Qu.: 14394.5   1st Qu.:0.5837  
-#>  Median : 244016   Median : 43593.9   Median :0.7868  
-#>  Mean   : 391763   Mean   :147979.7   Mean   :0.7241  
-#>  3rd Qu.: 617430   3rd Qu.:271994.9   3rd Qu.:0.8966  
-#>  Max.   :1319122   Max.   :815029.7   Max.   :0.9900  
+#>       epot               e                 lci         
+#>  Min.   :  30904   Min.   :   694.4   Min.   :0.08984  
+#>  1st Qu.: 139463   1st Qu.: 14394.5   1st Qu.:0.58379  
+#>  Median : 244016   Median : 43593.3   Median :0.78705  
+#>  Mean   : 391998   Mean   :148065.6   Mean   :0.72430  
+#>  3rd Qu.: 622603   3rd Qu.:271994.9   3rd Qu.:0.89664  
+#>  Max.   :1322019   Max.   :816322.7   Max.   :0.98997  
 #> 
 #> Cells (ground light)
 #> -------------------
 #>        e                pacl             punobs      
-#>  Min.   :  83.25   Min.   :0.02213   Min.   :0.0000  
-#>  1st Qu.: 339.32   1st Qu.:0.09018   1st Qu.:0.5302  
-#>  Median : 545.11   Median :0.14488   Median :0.6906  
-#>  Mean   : 589.73   Mean   :0.15674   Mean   :0.6331  
-#>  3rd Qu.: 819.88   3rd Qu.:0.21791   3rd Qu.:0.7753  
-#>  Max.   :1532.38   Max.   :0.40728   Max.   :0.8940  
+#>  Min.   :  83.24   Min.   :0.02212   Min.   :0.0000  
+#>  1st Qu.: 337.07   1st Qu.:0.08959   1st Qu.:0.5293  
+#>  Median : 545.11   Median :0.14488   Median :0.6853  
+#>  Mean   : 587.91   Mean   :0.15625   Mean   :0.6319  
+#>  3rd Qu.: 819.88   3rd Qu.:0.21791   3rd Qu.:0.7742  
+#>  Max.   :1499.87   Max.   :0.39863   Max.   :0.8940  
 #> 
 #> Sensors
 #> -------

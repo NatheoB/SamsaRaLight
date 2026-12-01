@@ -402,9 +402,9 @@ coordinates). There are 3 output variables:
 str(sl_output$output$light$cells)
 #> 'data.frame':    10000 obs. of  4 variables:
 #>  $ id_cell: int  1 2 3 4 5 6 7 8 9 10 ...
-#>  $ e      : num  482 449 427 445 431 ...
-#>  $ pacl   : num  0.1063 0.0991 0.0941 0.0982 0.0951 ...
-#>  $ punobs : num  0.491 0.486 0.579 0.521 0.426 ...
+#>  $ e      : num  453 420 404 430 423 ...
+#>  $ pacl   : num  0.0999 0.0925 0.0892 0.0949 0.0932 ...
+#>  $ punobs : num  0.456 0.449 0.555 0.505 0.435 ...
 ```
 
 The object `$output$trees` contains output light variables for each
@@ -435,10 +435,10 @@ variables:
 str(sl_output$output$light$trees)
 #> 'data.frame':    333 obs. of  6 variables:
 #>  $ id_tree: int  116 92 46 273 176 4 272 157 89 29 ...
-#>  $ epot   : num  416762 276978 225573 90451 233721 ...
-#>  $ e      : num  118781 100900 58746 16668 8249 ...
+#>  $ epot   : num  416825 276978 225573 90451 233721 ...
+#>  $ e      : num  118777 100859 58746 16656 8216 ...
 #>  $ lci    : num  0.715 0.636 0.74 0.816 0.965 ...
-#>  $ eunobs : num  91542 87858 49288 12122 1494 ...
+#>  $ eunobs : num  91538 87814 49288 12110 1467 ...
 #>  $ rci    : num  0.855 0.762 0.874 0.908 0.995 ...
 ```
 
@@ -479,21 +479,21 @@ summary(sl_output)
 #> Trees (crown interception)
 #> ---------------------------
 #>       epot               e                 lci         
-#>  Min.   :  11236   Min.   :   594.1   Min.   :0.07583  
-#>  1st Qu.: 171559   1st Qu.: 23499.9   1st Qu.:0.58794  
-#>  Median : 308047   Median : 71055.6   Median :0.74010  
-#>  Mean   : 335075   Mean   :118426.2   Mean   :0.70782  
-#>  3rd Qu.: 469793   3rd Qu.:183718.9   3rd Qu.:0.85191  
-#>  Max.   :1045529   Max.   :750971.5   Max.   :0.99379  
+#>  Min.   :  11236   Min.   :   594.1   Min.   :0.07572  
+#>  1st Qu.: 171559   1st Qu.: 23473.3   1st Qu.:0.58819  
+#>  Median : 308047   Median : 71055.6   Median :0.74011  
+#>  Mean   : 335159   Mean   :118454.6   Mean   :0.70791  
+#>  3rd Qu.: 469973   3rd Qu.:183711.9   3rd Qu.:0.85278  
+#>  Max.   :1045962   Max.   :753982.1   Max.   :0.99379  
 #> 
 #> Cells (ground light)
 #> -------------------
 #>        e               pacl             punobs      
 #>  Min.   :   0.0   Min.   :0.00000   Min.   :0.0000  
-#>  1st Qu.: 348.6   1st Qu.:0.07687   1st Qu.:0.4056  
-#>  Median : 527.2   Median :0.11625   Median :0.5797  
-#>  Mean   : 576.0   Mean   :0.12701   Mean   :0.5453  
-#>  3rd Qu.: 750.4   3rd Qu.:0.16546   3rd Qu.:0.7137  
+#>  1st Qu.: 347.8   1st Qu.:0.07669   1st Qu.:0.4053  
+#>  Median : 526.5   Median :0.11608   Median :0.5785  
+#>  Mean   : 575.1   Mean   :0.12681   Mean   :0.5447  
+#>  3rd Qu.: 749.8   3rd Qu.:0.16533   3rd Qu.:0.7129  
 #>  Max.   :1524.4   Max.   :0.33613   Max.   :0.9388  
 #>                                     NAs    :24      
 #> 

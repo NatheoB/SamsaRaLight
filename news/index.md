@@ -2,6 +2,26 @@
 
 ## SamsaRaLight (development version)
 
+- Ray tracing: crossings of wide crowns by steep rays were missed
+  (1.1.0.9003). The candidate cells of a ray were bounded forward at the
+  distance where the ray passes above the highest tree
+  (`Hmax / tan(height angle)`), but a tree whose centre lies further can
+  still reach the ray with its crown: the forward reach is extended by
+  the maximum crown radius. Found by an independent ray-marching
+  check (R) of
+  [`precompute_sl_geometry()`](https://natheob.github.io/SamsaRaLight/reference/precompute_sl_geometry.md):
+  on an IRRES stand, 3.3 % of the ray x sensor combinations treated as
+  unobstructed crossed a broadleaved crown (radius up to 11 m, rays at
+  52-82 degrees). Results change for sensors, cells and trees
+  ([`run_sl()`](https://natheob.github.io/SamsaRaLight/reference/run_sl.md),
+  [`precompute_sl_geometry()`](https://natheob.github.io/SamsaRaLight/reference/precompute_sl_geometry.md));
+  more candidate cells are tested (slightly longer computations). The
+  candidate cells toward sensors are also widened by the offset of the
+  sensor in its cell (1.1.0.9004): they are found from the cell of the
+  target, as if the target were at the cell centre, which is not the
+  case for sensors; cells, at the centre of their cell, keep the
+  narrower list (no extra computation for them). The same rules exist in
+  Capsis (`SLModel.computeRelativeCellNeighbourhoods()`).
 - New functions
   [`precompute_sl_geometry()`](https://natheob.github.io/SamsaRaLight/reference/precompute_sl_geometry.md)
   and
